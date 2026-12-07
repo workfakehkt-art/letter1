@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Letter on Wings</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; background:#1a1526; font-family:'Inter',sans-serif; color:#f3ece2; }
+  img { user-select: none; -webkit-user-drag: none; }
+
+  /* ---------- LANDSCAPE LOCK OVERLAY ---------- */
+  #orientation-lock {
+    display: none;
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, #1a1526 0%, #2a1e35 100%);
+    z-index: 9999;
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+  }
+  #orientation-lock h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;
+    font-style: italic; color: #f3ece2; margin-bottom: 10px;
+  }
+  #orientation-lock p {
+    font-size: 0.9rem; color: #b8a3b5; letter-spacing: 1px; text-transform: uppercase;
+  }
+  /* Animated phone rotation icon */
+  .phone-icon {
+    width: 50px; height: 90px;
+    border: 3px solid #d580a0; border-radius: 8px;
+    margin-bottom: 24px;
+    position: relative;
+    animation: rotatePhone 2.5s ease-in-out infinite;
+  }
+  .phone-icon::after {
+    content: ""; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    width: 16px; height: 3px; background: #d580a0; border-radius: 3px;
+  }
+  @keyframes rotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    70%, 100% { transform: rotate(90deg); }
+  }
+
+  /* Show lock ONLY on portrait mobile screens */
+  @media (orientation: portrait) and (max-width: 1024px) {
+    #orientation-lock { display: flex; }
+  }
+
+  /* The two scenes */
+  .page {
+    position:fixed; inset:0; opacity:0; visibility:hidden;
+    transition: opacity 1.5s ease-in-out;
+    overflow:hidden;
+  }
+  .page.active { opacity:1; visibility:visible; }
+
+  /* ---------- PAGE 1: DUSK (Boy) ---------- */
+  #page1 {
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 20%, rgba(255,180,140,.3), transparent 60%),
+      linear-gradient(180deg, #1a1526 0%, #2a1e35 40%, #3d2a3a 70%, #4a2f38 100%);
+  }
+  
+  .hill {
+    position:absolute; bottom:-5%; left:-5%; right:-5%; height:30%;
+    background:linear-gradient(180deg,#2b1e2b,#1a1220);
+    border-radius:50% 50% 0 0 / 20% 20% 0 0;
+  }
+
+  /* --- Characters Page 1 --- */
+  .boy {
+    position:absolute; bottom:12%; left:20%; 
+    height: 65vh; max-height: 600px;
+    filter:drop-shadow(0 15px 25px rgba(0,0,0,0.6));
+    z-index: 2;
+  }
+
+  .girl-distant {
+    position:absolute; bottom:12%; right:12%;
+    height: 65vh; max-height: 600px;
+    opacity: 0.4;
+    filter: grayscale(40%) sepia(30%) drop-shadow(0 15px 25px rgba(0,0,0,0.6));
+    transition: opacity 1s;
+    z-index: 1;
+  }
+
+  /* --- Pigeons --- */
+  .pigeon {
+    position:absolute; z-index:10;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+  }
+  
+  .pigeon-landed { 
+    height: 120px;
+    animation: float 3s ease-in-out infinite; 
+    cursor: pointer;
+  }
+  
+  .pigeon-flying { 
+    display: none; 
+    height: 160px;
+    animation: flap 0.6s ease-in-out infinite; 
+  }
+  
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes flap { 0%,100%{transform:scaleY(1) rotate(0deg)} 50%{transform:scaleY(0.9) rotate(2deg)} }
+
+  /* --- Text & UI --- */
+  .prompt {
+    position:absolute; bottom:8%; left:50%; transform:translateX(-50%);
+    font-family:'Cormorant Garamond',serif; font-size:clamp(1.2rem,2.5vw,1.8rem);
+    font-style:italic; color:rgba(255,240,225,.9); text-align:center; z-index:20;
+    text-shadow:0 2px 15px rgba(0,0,0,.8); transition: opacity 0.5s;
+  }
+  .prompt small {
+    display:block; margin-top:8px; font-family:'Inter',sans-serif; font-style:normal;
+    font-size:0.6em; letter-spacing:3px; text-transform:uppercase;
+    color:rgba(255,220,190,.8); animation:pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  .sendMsg {
+    position:absolute; top:45%; left:50%; transform:translate(-50%,-50%);
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:clamp(1.5rem,3.5vw,2.5rem); color:rgba(255,235,215,.95);
+    text-align:center; opacity:0; transition:opacity 1s; pointer-events:none; z-index:30;
+    text-shadow:0 4px 30px rgba(0,0,0,.8);
+  }
+  .sendMsg.show { opacity:1; }
+
+  /* ---------- PAGE 2: TULIP GARDEN ---------- */
+  #page2 {
+    background: url('images/garden.png') center center / cover no-repeat;
+  }
+  #page2::after {
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(255,220,230,0.1), rgba(200,100,140,0.3));
+    pointer-events: none;
+  }
+
+  .girl-arrival {
+    position:absolute; bottom:0%; right:15%;
+    height: 75vh; max-height: 700px;
+    z-index: 5;
+    filter: drop-shadow(0 15px 25px rgba(80,20,40,0.5));
+    opacity:0; transform: translateY(20px); transition: all 1.5s ease-out 0.5s;
+  }
+  #page2.revealed .girl-arrival { opacity:1; transform: translateY(0); }
+
+  /* --- ENVELOPE OPENING SEQUENCE --- */
+  .envelope-wrapper {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%) scale(0.3);
+    width: 60vw; max-width: 600px;
+    z-index: 15; opacity: 0;
+    transition: all 1.2s cubic-bezier(.2,1.4,.4,1);
+    cursor: pointer;
+    perspective: 1000px;
+  }
+  #page2.revealed .envelope-wrapper {
+    opacity: 1; transform:translate(-50%,-50%) scale(1);
+  }
+  .envelope-wrapper:hover { transform:translate(-50%,-50%) scale(1.03) !important; }
+
+  .env-image {
+    width: 100%; display: block;
+    filter: drop-shadow(0 30px 50px rgba(100,30,50,0.4));
+    transition: opacity 0.5s;
+  }
+
+  /* The letter inside that slides out */
+  .letter-inside {
+    position: absolute;
+    top: 5%; left: 5%;
+    width: 90%; height: 90%;
+    background: #fffdfa;
+    border-radius: 4px;
+    z-index: -1;
+    opacity: 0;
+    transform: translateY(0);
+    transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    color: #5a3d45;
+  }
+  .letter-inside h3 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem); font-style: italic; margin-bottom: 10px;
+  }
+  .letter-inside p {
+    font-size: clamp(0.9rem, 1.5vw, 1.2rem); line-height: 1.6; color: #8a6a73;
+  }
+
+  /* Song Button */
+  .song-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #d580a0;
+    color: white;
+    text-decoration: none;
+    border-radius: 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(213, 128, 160, 0.4);
+  }
+  .song-btn:hover {
+    background: #c85878;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(213, 128, 160, 0.6);
+  }
+
+  /* Animation when envelope is clicked */
+  .envelope-wrapper.opened {
+    cursor: default;
+  }
+  .envelope-wrapper.opened .env-image {
+    opacity: 0; 
+  }
+  .envelope-wrapper.opened .letter-inside {
+    opacity: 1;
+    transform: translateY(-40%) scale(1.05); 
+    z-index: 20;
+    box-shadow: 0 20px 40px rgba(100,30,50,0.2);
+  }
+
+  .openText {
+    position:absolute; top:calc(50% + 32vh); left:50%; transform:translateX(-50%);
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:clamp(1.5rem,3vw,2.2rem); color:#fff;
+    text-shadow: 0 4px 15px rgba(150,50,80,0.8);
+    opacity:0; transition:opacity 1s ease 1.5s; z-index:20;
+    pointer-events:none; white-space: nowrap;
+  }
+  #page2.revealed .openText { opacity:1; animation: float 3s infinite; }
+  
+  .envelope-wrapper.opened ~ .openText { opacity: 0 !important; animation: none; }
+
+</style>
+</head>
+<body>
+
+<!-- THE LANDSCAPE LOCK -->
+<div id="orientation-lock">
+  <div class="phone-icon"></div>
+  <h2>Rotate your phone</h2>
+  <p>Please turn your device to landscape mode</p>
+</div>
+
+<!-- ============ PAGE 1: BOY ============ -->
+<div class="page active" id="page1">
+  <div class="hill"></div>
+  
+  <img src="images/girl.png" class="girl-distant" id="girlDistant" alt="Girl">
+  <img src="images/boy.png" class="boy" id="boyImg" alt="Boy">
+
+  <img src="images/pigeon-perched.png" class="pigeon pigeon-landed" id="pigeonPerched" alt="Pigeon">
+  <img src="images/pigeon-flying.png" class="pigeon pigeon-flying" id="pigeonFlying" alt="Pigeon Flying">
+
+  <div class="prompt" id="prompt">
+    She carries a letter for you.
+    <small>Click the pigeon</small>
+  </div>
+  <div class="sendMsg" id="sendMsg">A letter is on its way…</div>
+</div>
+
+<!-- ============ PAGE 2: GIRL & TULIPS ============ -->
+<div class="page" id="page2">
+  <img src="images/girl.png" class="girl-arrival" alt="Girl in Tulips">
+  
+  <!-- Envelope wrapper to handle the opening animation -->
+  <div class="envelope-wrapper" id="envelopeWrapper">
+    <div class="letter-inside">
+      <h3>To my dearest friend,</h3>
+      <p>On this special day, I wanted to send a little reminder that you are truly appreciated.<br>May your day be as bright and beautiful as a field of tulips.</p>
+      
+      <!-- THE LINK BUTTON -->
+      <a href="https://workfakehkt-art.github.io/song/" target="_blank" class="song-btn">Listen to our song 🎵</a>
+      
+      <p style="margin-top: 15px; font-style: italic;">Warmly,<br>Your friend</p>
+    </div>
+    <img src="images/envelope.png" class="env-image" alt="Envelope">
+  </div>
+
+  <div class="openText">Open your letter</div>
+</div>
+
+<script>
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  
+  const boyImg = document.getElementById('boyImg');
+  const pigeonPerched = document.getElementById('pigeonPerched');
+  const pigeonFlying = document.getElementById('pigeonFlying');
+  const prompt = document.getElementById('prompt');
+  const sendMsg = document.getElementById('sendMsg');
+  const girlDistant = document.getElementById('girlDistant');
+
+  const envelopeWrapper = document.getElementById('envelopeWrapper');
+  let sent = false;
+
+  function positionPigeon() {
+    if (sent || !boyImg) return;
+    const boyRect = boyImg.getBoundingClientRect();
+    const handX = boyRect.left + (boyRect.width * 0.78);
+    const handY = boyRect.top + (boyRect.height * 0.28);
+    const pigeonWidth = 120; 
+    const pigeonHeight = 120;
+    pigeonPerched.style.left = (handX - (pigeonWidth * 0.5)) + 'px';
+    pigeonPerched.style.top  = (handY - (pigeonHeight * 0.85)) + 'px';
+  }
+
+  function startFlight() {
+    if (sent) return;
+    sent = true;
+
+    prompt.style.opacity = 0;
+    sendMsg.classList.add('show');
+
+    const startX = parseFloat(pigeonPerched.style.left) || 0;
+    const startY = parseFloat(pigeonPerched.style.top) || 0;
+    
+    pigeonPerched.style.display = 'none';
+    pigeonFlying.style.display = 'block';
+    pigeonFlying.style.left = startX + 'px';
+    pigeonFlying.style.top = startY + 'px';
+
+    pigeonFlying.getBoundingClientRect(); 
+
+    setTimeout(() => {
+      pigeonFlying.style.transition = 'all 3s cubic-bezier(0.4, 0, 0.2, 1)';
+      const girlRect = girlDistant.getBoundingClientRect();
+      const targetX = girlRect.left + (girlRect.width * 0.75) - 60;
+      const targetY = girlRect.top + (girlRect.height * 0.28);
+
+      pigeonFlying.style.left = targetX + 'px'; 
+      pigeonFlying.style.top = targetY + 'px'; 
+      pigeonFlying.style.transform = 'scale(0.4) rotate(10deg)';
+      
+      girlDistant.style.opacity = 1;
+    }, 50);
+
+    setTimeout(() => {
+      page1.classList.remove('active');
+      page2.classList.add('active');
+    }, 2800);
+
+    setTimeout(() => {
+      page2.classList.add('revealed');
+    }, 3800);
+  }
+
+  envelopeWrapper.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') return; 
+    
+    if (!envelopeWrapper.classList.contains('opened')) {
+      envelopeWrapper.classList.add('opened');
+    }
+  });
+
+  // Listen for orientation changes so the pigeon gets repositioned if they rotate the phone
+  window.addEventListener('resize', () => {
+    positionPigeon();
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(positionPigeon, 200);
+  });
+  
+  page1.addEventListener('click', startFlight);
+</script>
+</body>
+</html>
